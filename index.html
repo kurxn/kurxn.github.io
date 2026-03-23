@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>kurxn</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#08080d;
+    --bg2:#0f0f17;
+    --bg3:#14141e;
+    --teal:#2dd4bf;
+    --teal-dim:#1a8a7a;
+    --text:#e4e4f0;
+    --muted:#5a5a72;
+    --border:#1c1c2a;
+    --mono:'DM Mono',monospace;
+    --display:'Syne',sans-serif;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow-x:hidden;cursor:none}
+
+  /* custom cursor */
+  #cursor{position:fixed;width:8px;height:8px;background:var(--teal);border-radius:50%;pointer-events:none;z-index:9999;transition:transform .15s ease;mix-blend-mode:difference}
+  #cursor-ring{position:fixed;width:32px;height:32px;border:1px solid var(--teal);border-radius:50%;pointer-events:none;z-index:9998;transition:all .25s ease;opacity:.5}
+
+  /* scanline overlay */
+  body::before{
+    content:'';position:fixed;inset:0;
+    background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);
+    pointer-events:none;z-index:100
+  }
+
+  /* nav */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:24px 48px;
+    border-bottom:1px solid transparent;
+    transition:border-color .3s,background .3s
+  }
+  nav.scrolled{background:rgba(8,8,13,.9);border-color:var(--border);backdrop-filter:blur(12px)}
+  .nav-logo{font-family:var(--display);font-weight:800;font-size:20px;color:var(--teal);letter-spacing:-0.5px;text-decoration:none}
+  .nav-links{display:flex;gap:32px;list-style:none}
+  .nav-links a{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
+  .nav-links a:hover{color:var(--teal)}
+
+  /* hero */
+  #hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    padding:0 48px;position:relative;overflow:hidden
+  }
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+    opacity:.5
+  }
+  .hero-tag{
+    font-size:11px;letter-spacing:4px;text-transform:uppercase;
+    color:var(--teal);margin-bottom:24px;
+    display:flex;align-items:center;gap:12px
+  }
+  .hero-tag::before{content:'';display:block;width:32px;height:1px;background:var(--teal)}
+  h1{
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(52px,10vw,110px);line-height:.95;letter-spacing:-3px;
+    color:var(--text);margin-bottom:32px;position:relative
+  }
+  h1 span{color:var(--teal)}
+  .hero-sub{
+    font-size:14px;color:var(--muted);line-height:1.8;
+    max-width:420px;margin-bottom:48px
+  }
+  .hero-actions{display:flex;gap:16px;align-items:center}
+  .btn{
+    font-family:var(--mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;
+    padding:14px 28px;text-decoration:none;transition:all .2s;cursor:none
+  }
+  .btn-primary{
+    background:var(--teal);color:var(--bg);
+    clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)
+  }
+  .btn-primary:hover{background:#fff}
+  .btn-ghost{
+    border:1px solid var(--border);color:var(--muted);
+    clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)
+  }
+  .btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+  .hero-corner{
+    position:absolute;bottom:48px;right:48px;
+    font-size:11px;letter-spacing:2px;color:var(--muted);
+    writing-mode:vertical-rl;text-orientation:mixed
+  }
+
+  /* status bar */
+  .status-bar{
+    position:absolute;bottom:0;left:0;right:0;
+    border-top:1px solid var(--border);
+    display:flex;padding:12px 48px;gap:32px
+  }
+  .status-item{font-size:10px;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* sections */
+  section{padding:120px 48px}
+  .section-label{
+    font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--teal);
+    margin-bottom:16px;display:flex;align-items:center;gap:12px
+  }
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);max-width:200px}
+  h2{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,48px);letter-spacing:-1px;margin-bottom:48px}
+
+  /* about */
+  #about{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+  .about-text{font-size:15px;line-height:2;color:var(--muted)}
+  .about-text p+p{margin-top:20px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .stat{
+    background:var(--bg3);padding:28px;
+    border:1px solid var(--border)
+  }
+  .stat-num{font-family:var(--display);font-size:36px;font-weight:800;color:var(--teal);line-height:1}
+  .stat-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:8px}
+
+  /* projects */
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:2px}
+  .project-card{
+    background:var(--bg2);border:1px solid var(--border);
+    padding:32px;position:relative;overflow:hidden;
+    transition:border-color .3s
+  }
+  .project-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:var(--teal);transform:scaleX(0);transform-origin:left;
+    transition:transform .4s ease
+  }
+  .project-card:hover{border-color:var(--teal-dim)}
+  .project-card:hover::before{transform:scaleX(1)}
+  .project-num{font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:20px}
+  .project-title{font-family:var(--display);font-size:20px;font-weight:700;margin-bottom:12px}
+  .project-desc{font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:24px}
+  .project-tags{display:flex;gap:8px;flex-wrap:wrap}
+  .tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border:1px solid var(--border);color:var(--muted)}
+
+  /* contact */
+  #contact{background:var(--bg2);border-top:1px solid var(--border)}
+  .contact-inner{max-width:600px}
+  .contact-inner h2{margin-bottom:16px}
+  .contact-sub{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:40px}
+  .contact-links{display:flex;flex-direction:column;gap:2px}
+  .contact-link{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 24px;background:var(--bg3);border:1px solid var(--border);
+    text-decoration:none;color:var(--text);transition:all .2s
+  }
+  .contact-link:hover{border-color:var(--teal);color:var(--teal)}
+  .contact-link-label{font-size:11px;letter-spacing:3px;text-transform:uppercase}
+  .contact-link-arrow{font-size:18px;color:var(--teal)}
+
+  /* footer */
+  footer{
+    padding:24px 48px;border-top:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between
+  }
+  .footer-copy{font-size:10px;letter-spacing:2px;color:var(--muted)}
+  .footer-mark{font-family:var(--display);font-weight:800;font-size:14px;color:var(--teal)}
+
+  /* animations */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.visible{opacity:1;transform:none}
+
+  @media(max-width:768px){
+    nav{padding:20px 24px}
+    #hero,section{padding-left:24px;padding-right:24px}
+    .about-grid{grid-template-columns:1fr}
+    .status-bar{display:none}
+    footer{flex-direction:column;gap:12px;text-align:center}
+  }
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">kurxn®</a>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+	<li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-tag">A Diamond is Forever</div>
+  <h1>Creating<br/><span>Applications</span><br/>For You.</h1>
+  <p class="hero-sub">Kurxn, a student who as of now is studying in xxxxxxx.</p>
+  <div class="hero-actions">
+    <a href="#projects" class="btn btn-primary">view work</a>
+    <a href="#contact" class="btn btn-ghost">get in touch</a>
+  </div>
+  <div class="hero-corner">scroll to explore</div>
+  <div class="status-bar">
+    <div class="status-item"><span class="status-dot"></span>Open to projects</div>
+    <div class="status-item">Based online</div>
+    <div class="status-item">kurxn® — 2026</div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-label">about</div>
+  <div class="about-grid">
+    <div>
+      <h2 class="reveal">Who am I?</h2>
+      <div class="about-text reveal">
+        <p>I'm kurxn (my online name) — a student who is currently studying in Xxxxxxx I plan to start something like an business of my own after I graduate, but thats long from now. </p>
+        <p>Right now im just studying to make that possible. I plan to leave my countruy of Xxxxxxxx and leave to Xxxxx for higher studies.</p>
+		<p>For now im working on an anime app that i can maintain while balancing studies</p>
+      </div>
+    </div>
+	    <div class="stats reveal">
+      <div class="stat">
+        <div class="stat-num">Kurxn</div>
+        <div class="stat-label">Name</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Student</div>
+        <div class="stat-label">Status</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">9th</div>
+        <div class="stat-label">Grade</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">0.5</div>
+        <div class="stat-label">Applications Made</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-label">projects</div>
+  <h2 class="reveal">Currently Working on:</h2>
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-num">001</div>
+      <div class="project-title">Website Creation</div>
+      <p class="project-desc">My website, the one you are on now.</p>
+      <div class="project-tags"><span class="tag">Active</span><span class="tag">Now</span></div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-num">002</div>
+      <div class="project-title">Project Alpha</div>
+      <p class="project-desc">A lightweight anime streaming application.</p>
+      <div class="project-tags"><span class="tag">in progress</span></div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-num">003</div>
+      <div class="project-title">null</div>
+      <p class="project-desc">null</p>
+      <div class="project-tags"><span class="tag">null</span><span class="tag">null</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-label">contact</div>
+  <div class="contact-inner">
+    <h2 class="reveal">Lets get in touch</h2>
+    <p class="contact-sub reveal">Contact me on:</p>
+    <div class="contact-links reveal">
+      <a href="https://github.com/kurxn" class="contact-link" target="_blank">
+        <span class="contact-link-label">github (active)</span>
+        <span class="contact-link-arrow">→</span>
+      </a>
+      <a href="#" class="contact-link">
+        <span class="contact-link-label">email (down)</span>
+        <span class="contact-link-arrow">→</span>
+      </a>
+      <a href="#" class="contact-link">
+        <span class="contact-link-label">discord (down)</span>
+        <span class="contact-link-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-copy">Kurxn®. All rights reserved.</span>
+    <div class="status-item"><span class="status-dot"></span>Open to projects</div>
+    <div class="status-item">Based online</div>
+  <span class="footer-mark">kurxn</span>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX; my=e.clientY;
+    cursor.style.left=(mx-4)+'px';
+    cursor.style.top=(my-4)+'px';
+  });
+  function animRing(){
+    rx+=(mx-rx-16)*.12;
+    ry+=(my-ry-16)*.12;
+    ring.style.left=rx+'px';
+    ring.style.top=ry+'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cursor.style.transform='scale(2)';ring.style.transform='scale(1.5)';ring.style.opacity='0.2'});
+    el.addEventListener('mouseleave',()=>{cursor.style.transform='scale(1)';ring.style.transform='scale(1)';ring.style.opacity='0.5'});
+  });
+
+  window.addEventListener('scroll',()=>{
+    document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40);
+  });
+
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach((e,i)=>{
+      if(e.isIntersecting){
+        setTimeout(()=>e.target.classList.add('visible'),i*80);
+        obs.unobserve(e.target);
+      }
+    });
+  },{threshold:.15});
+  reveals.forEach(r=>obs.observe(r));
+</script>
+</body>
+</html>
